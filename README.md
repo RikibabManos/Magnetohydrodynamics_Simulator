@@ -72,7 +72,7 @@ $$
 
 ![Temporal_Error_Plot](assets/temporal_error_plot.png)
 
-## Bulid
+## Build
 
 ```bash 
 # download zip / clone github repo and cd to repo folder
