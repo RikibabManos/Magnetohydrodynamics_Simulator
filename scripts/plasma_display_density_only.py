@@ -22,7 +22,6 @@ total_node_count = x_node_total * y_node_total # does NOT account for any ghost 
 frame_rate = int(global_data_initial[3])
 cell_width = global_data_initial[4]
 cell_height = global_data_initial[5]
-time_between_frames = global_data_initial[6]
 root_mean_square_divergence_B = global_data_initial[7]
 max_norm_divergence_B = global_data_initial[8]
 
@@ -87,12 +86,12 @@ main_title = ax_title.text(
     transform = ax_title.transAxes
 )
 
-total_sim_time = len(data_file_list) * int(frame_rate) * time_between_frames
-ax_div_B.set_xlim(0, total_sim_time)
+total_sim_time = np.fromfile(data_file_list[-1], dtype = np.float64)[6]
+ax_div_B.set_xlim(0, max(total_sim_time, 1e-12))
 greatest_div_B = np.fromfile(data_file_list[-1], dtype = np.float64)[8] * 1.2
 ax_div_B.set_ylim(0, max(greatest_div_B, 1e-15))
 
-# if you wish to use full streamlines, uncomment the code below, and the corresponding commented code in the update func. Note that the performance is significantly worse than using quivers
+# if you wish to use full streamlines, uncomment the code below, and the corresponding commented code in the update function, and comment out code related to magnetic_streamline_over/underlayer (including removing the return arguments in the update/ init functions). Note that the performance is significantly worse than using quivers
 ## streamline underlayer
 #ax_rho.streamplot(
 #    X, Y, 
@@ -169,8 +168,7 @@ def update(frame):
         div_B_max.clear()
 
     current_global_state = np.fromfile(data_file_list[frame], dtype = np.float64)
-    current_timestep = current_global_state[6]
-    current_time = (frame + 1) * int(frame_rate) * current_timestep
+    current_time = current_global_state[6]
     main_title.set_text(f"2D MHD Simulation Dashboard (Time: {current_time:.3f}s)")
     
     time_history.append(current_time)
@@ -227,7 +225,7 @@ ani = animation.FuncAnimation(
     init_func = init,
     frames = len(data_file_list),
     interval = 50,
-    blit = True,
+    blit = False,
     repeat = True
 )
 

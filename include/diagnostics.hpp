@@ -48,12 +48,6 @@ double CFL_condition_checker(const Grid& grid_checker) {
     const double adiabatic_index = 5.0 / 3.0;
     const int total_y_nodes = grid_checker.ny;
     const int total_x_nodes = grid_checker.nx;
-    const double resistivity_value = grid_checker.resistivity;
-    double maximum_dt_resistive = INFINITY; // default if resisitivity == 0.0, large so never triggers if resistivity is 0.0
-
-    if (resistivity_value != 0.0) {
-        maximum_dt_resistive = std::min(dx, dy) * std::min(dx, dy) / (4.0 * resistivity_value); // for resistive CFL limit
-    }
 
     double max_fluid_speed = 1e-8; // floor value to prevent time steps being too large or div by zero errors
 
@@ -68,9 +62,9 @@ double CFL_condition_checker(const Grid& grid_checker) {
             double current_bx = grid_checker.bxc[current_idx];
             double current_by = grid_checker.byc[current_idx];
 
-            double speed_of_sound = adiabatic_index * current_pressure / current_density;
-            double alfven_speed = (current_bx * current_bx + current_by * current_by) / current_density;
-            double magnetosonic_speed = std::sqrt(speed_of_sound + alfven_speed);
+            double speed_of_sound_sq = adiabatic_index * current_pressure / current_density;
+            double alfven_speed_sq = (current_bx * current_bx + current_by * current_by) / current_density;
+            double magnetosonic_speed = std::sqrt(speed_of_sound_sq + alfven_speed_sq);
             double fluid_speed = std::sqrt(current_vx * current_vx + current_vy * current_vy);
             double current_fastest_speed = magnetosonic_speed + fluid_speed;
 
@@ -79,15 +73,12 @@ double CFL_condition_checker(const Grid& grid_checker) {
         }
     }
 
-    double maximum_dt_hyperbolic = 0.5 * std::min(dx, dy) / max_fluid_speed; // for advective CFL limit
-    double time_interval_limit = std::min(maximum_dt_hyperbolic, maximum_dt_resistive);
-    double current_optimal_time_step = time_interval_limit * 0.9; // give some leeway under limit
-
-    return current_optimal_time_step;
+    double maximum_dt_hyperbolic = 0.5 * std::min(dx, dy) / max_fluid_speed;
+    return maximum_dt_hyperbolic * 0.9;
 
 }
 
-void write_data_to_binary_file(Grid& grid_bin, int current_frame_index, int snapshot_rate, double time_step) {
+void write_data_to_binary_file(Grid& grid_bin, int current_frame_index, int snapshot_rate, double current_sim_time, double time_step) {
 
     std::fstream binary_fout; 
     std::ostringstream ss;
@@ -103,16 +94,17 @@ void write_data_to_binary_file(Grid& grid_bin, int current_frame_index, int snap
     divergence_checker_values div_B_values = calculate_current_div_B(grid_bin);
 
     // adding header information to file
-    double header[9] = {
+    double header[10] = {
         static_cast<double>(grid_bin.nx),
         static_cast<double>(grid_bin.ny),
         static_cast<double>(grid_bin.ng),
         static_cast<double>(snapshot_rate),
         grid_bin.cell_width,
         grid_bin.cell_height,
-        time_step,
+        current_sim_time,
         div_B_values.root_mean_square_div,
-        div_B_values.max_norm_divergence
+        div_B_values.max_norm_divergence,
+        time_step
     };
 
     binary_fout.write(reinterpret_cast<char*>(header), sizeof(header));

@@ -38,6 +38,7 @@ int main() {
     global_state.cell_height = 2 * pi / y_node_count;
     global_state.resistivity = resistivity; 
 
+    Grid initial_grid(x_node_count, y_node_count, ghost_node_count);
     Grid intermediary_grid_1(x_node_count, y_node_count, ghost_node_count);
     Grid intermediary_grid_2(x_node_count, y_node_count, ghost_node_count);
     intermediary_grid_1 = global_state;
@@ -67,7 +68,7 @@ int main() {
     global_state.computePrimitives(); 
     divergence_checker_values div_B_values = calculate_current_div_B(global_state); 
 
-    write_data_to_binary_file(global_state, frame_index, snapshot_frequency, time_interval);
+    write_data_to_binary_file(global_state, frame_index, snapshot_frequency, current_sim_time, time_interval);
 
     // --- successive snapshots ---
 
@@ -96,7 +97,7 @@ int main() {
 
         previous_time_step = current_time_step;
 
-        IMEX(global_state, intermediary_grid_1, intermediary_grid_2, memory_storage, MUSCL_memory, coefficients_tableu, matrix_solver, current_time_step);  
+        IMEX(global_state, initial_grid, intermediary_grid_1, intermediary_grid_2, memory_storage, MUSCL_memory, coefficients_tableu, matrix_solver, current_time_step);  
         current_sim_time += current_time_step;
 
         if (frame_index % snapshot_frequency == 0){
@@ -106,10 +107,12 @@ int main() {
 
             global_state.fillGhostPeriodic();
             global_state.computePrimitives();      
-            write_data_to_binary_file(global_state, frame_index, snapshot_frequency, current_time_step);
+            write_data_to_binary_file(global_state, frame_index, snapshot_frequency, current_sim_time, time_interval);
 
         }
     }
+
+    write_data_to_binary_file(global_state, frame_index, snapshot_frequency, current_sim_time, time_interval);
 
     std::cout << "Simulation Finished!" << "\n";
     auto end_time = std::chrono::high_resolution_clock::now();

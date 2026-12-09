@@ -23,7 +23,6 @@ total_node_count = x_node_total * y_node_total # does NOT account for any ghost 
 frame_rate = int(global_data_initial[3])
 cell_width = global_data_initial[4]
 cell_height = global_data_initial[5]
-time_between_frames = global_data_initial[6]
 root_mean_square_divergence_B = global_data_initial[7]
 max_norm_divergence_B = global_data_initial[8]
 
@@ -98,8 +97,8 @@ ax_div_B.set_ylabel(div_B_y_label)
 ax_div_B.set_xlabel("Time Elapsed / s")
 greatest_div_B = np.fromfile(data_file_list[-1], dtype = np.float64)[8] * 1.2
 ax_div_B.set_ylim(0, max(greatest_div_B, 1e-15))
-total_sim_time = len(data_file_list) * int(frame_rate) * time_between_frames
-ax_div_B.set_xlim(0, total_sim_time)
+total_sim_time = np.fromfile(data_file_list[-1], dtype = np.float64)[6]
+ax_div_B.set_xlim(0, max(total_sim_time, 1e-12))
 div_B_rms_line, = ax_div_B.plot([], [], color = 'red', label = 'RMS Divergence of B')
 div_B_max_line, = ax_div_B.plot([], [], color = 'blue', label = 'Max absolute Divergence of B')
 time_history = [0]
@@ -262,8 +261,7 @@ def update(frame):
         div_B_max.clear()
 
     current_global_state = np.fromfile(data_file_list[frame], dtype = np.float64)
-    current_timestep = current_global_state[6]
-    current_time = (frame + 1) * int(frame_rate) * current_timestep
+    current_time = current_global_state[6]
     time_history.append(current_time)
     main_title.set_text(f"2D MHD Simulation Dashboard (Time: {time_history[-1]:.3f}s)")
 

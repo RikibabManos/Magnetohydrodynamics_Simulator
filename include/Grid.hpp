@@ -105,14 +105,13 @@ public:
 
         for (int j = 0; j < nyt; ++j) {
             for (int i = 0; i < nxt; ++i) {
-                // index of current cell
-                int id = indexC(i, j);
 
-                // calculate velocities
+                int id = indexC(i, j);
+                
+                if (rho[id] < 1e-8) {rho[id] = 1e-8;} // density floor
+
                 vx[id] = mx[id]/rho[id];
                 vy[id] = my[id]/rho[id];
-
-                if (rho[id] < 1e-8) {rho[id] = 1e-8;} // density floor
 
                 // calculate energies
                 double kinE = 0.5*rho[id]*(pow(vx[id],2) + pow(vy[id],2));
@@ -122,12 +121,10 @@ public:
                 // calculate p from EoS
                 p[id] = (gamma-1)*intE;
                 if (p[id] < 1e-8) {
-                    p[id] = 1e-8;      // prevents negative pressure crash
+                    p[id] = 1e-8; // prevents negative pressure crash
 
                     // re-sync total Energy (E) so the solver doesn't drift
-                    kinE = 0.5*rho[id]*(pow(vx[id],2) + pow(vy[id],2));
-                    magE = (pow(bxc[id],2)  + pow(byc[id],2))/2;
-                    intE = E[id] - kinE - magE;
+                    E[id] = p[id] / (gamma - 1.0) + kinE + magE;
 
                 } 
 
