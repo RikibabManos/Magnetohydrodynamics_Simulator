@@ -93,7 +93,6 @@ mkdir -p output
 
 # run Python visualisations
 cd ..
-python scripts/display_functions.py # cache requirements!
 python scripts/plasma_display.py # only running general dashboard display
 python scripts/OrszagTangInversionSymmetryDisplay.py
 python scripts/plasma_display_density_only.py
