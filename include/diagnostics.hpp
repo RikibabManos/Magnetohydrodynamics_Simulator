@@ -68,9 +68,9 @@ double CFL_condition_checker(const Grid& grid_checker) {
             double current_bx = grid_checker.bxc[current_idx];
             double current_by = grid_checker.byc[current_idx];
 
-            double speed_of_sound = adiabatic_index * current_pressure / current_density;
-            double alfven_speed = (current_bx * current_bx + current_by * current_by) / current_density;
-            double magnetosonic_speed = std::sqrt(speed_of_sound + alfven_speed);
+            double speed_of_sound_sq = adiabatic_index * current_pressure / current_density;
+            double alfven_speed_sq = (current_bx * current_bx + current_by * current_by) / current_density;
+            double magnetosonic_speed = std::sqrt(speed_of_sound_sq + alfven_speed_sq);
             double fluid_speed = std::sqrt(current_vx * current_vx + current_vy * current_vy);
             double current_fastest_speed = magnetosonic_speed + fluid_speed;
 
@@ -79,15 +79,13 @@ double CFL_condition_checker(const Grid& grid_checker) {
         }
     }
 
-    double maximum_dt_hyperbolic = 0.5 * std::min(dx, dy) / max_fluid_speed; // for advective CFL limit
-    double time_interval_limit = std::min(maximum_dt_hyperbolic, maximum_dt_resistive);
-    double current_optimal_time_step = time_interval_limit * 0.9; // give some leeway under limit
-
-    return current_optimal_time_step;
+    // hyperbolic CFL only; parabolic magnetic diffusion is handled implicitly by IMEX
+    double maximum_dt_hyperbolic = 0.5 * std::min(dx, dy) / max_fluid_speed;
+    return maximum_dt_hyperbolic * 0.9;
 
 }
 
-void write_data_to_binary_file(Grid& grid_bin, int current_frame_index, int snapshot_rate, double time_step) {
+void write_data_to_binary_file(Grid& grid_bin, int current_frame_index, int snapshot_rate, double current_sim_time) {
 
     std::fstream binary_fout; 
     std::ostringstream ss;
