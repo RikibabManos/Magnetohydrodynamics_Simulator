@@ -27,24 +27,6 @@ time_between_frames = global_data_initial[6]
 root_mean_square_divergence_B = global_data_initial[7]
 max_norm_divergence_B = global_data_initial[8]
 
-## --- testing for core compression of sausage instability ---
-# note that a compression ratio > 1 is unlikely outside of low beta regime
-#p_frame0 = np.fromfile("/home/true-sigma/GithubClones/Magnetohydrodynamics_Simulator/testData/sausageInstability_512x512_grid_lowBetaRegime/snapshot_00000.dat", dtype=np.float64)[9 + total_node_count * 2: 9 + total_node_count * 3].reshape((y_node_total, x_node_total))
-#p_frameT = np.fromfile("/home/true-sigma/GithubClones/Magnetohydrodynamics_Simulator/testData/sausageInstability_512x512_grid_lowBetaRegime/snapshot_00040.dat", dtype=np.float64)[9 + total_node_count * 2: 9 + total_node_count * 3].reshape((y_node_total, x_node_total))
-#
-#i_mid = x_node_total // 2
-#
-#p_line_0 = p_frame0[:, i_mid]
-#p_line_t = p_frameT[:, i_mid]
-#
-## finding the maximum compression point index
-#max_compression = np.argmax(p_line_t) 
-#
-##print(f"p_neck(0): {p_line_0[max_compression]:.5f}")
-##print(f"p_neck(t): {p_line_t[max_compression]:.5f}")
-#compression_time = int(frame_rate) * time_between_frames * 40 # the integer number must be manually changed to mirror the second frame measured
-#print(f"Compression Ratio: {p_line_t[max_compression] / p_line_0[max_compression]:.2f}x, at t = {compression_time}s")
-
 mhd_properties = prepare_snapshot_data(global_data_initial, shape_data)
 
 # setup animation initial frame
@@ -109,7 +91,7 @@ vx_heatmap = ax_vx.imshow(
     cmap = 'magma',
     origin = 'lower',
     vmin = global_extrema["vx"][1],
-    vmax = global_extrema["vy"][0],
+    vmax = global_extrema["vx"][0],
     extent = (0, x_node_count, 0, y_node_count),
     interpolation = 'nearest'
 )
