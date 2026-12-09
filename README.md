@@ -16,7 +16,7 @@ A high-performance, compressible, resistive 2D Magnetohydrodynamics (MHD) Simula
 | **Grid & Memory Layout** | Staggered Mesh (CT), Struct of Arrays (SoA) | Enforces face-centered magnetic flux while maximising CPU cache locality for vectorisation. |
 | **Spatial Reconstruction** | 2nd-Order TVD MUSCL (Minmod Limiter) | Prevents non-physical oscillations across steep gradients and shock fronts. |
 | **Riemann Flux Solver** | HLL Approximate Riemann Solver | Resolves non-linear intermediate wave states without expensive full-eigensystem solves. |
-| **Divergence Constraint** | Upwind Constrained Transport (UCT) | Preserves $\nabla \cdot \mathbf{B} = 0$ to order of $\sim ~10^{ 11}$ under the most strenuous testing conditions, preventing non-physical magnetic monopoles. |
+| **Divergence Constraint** | Upwind Constrained Transport (UCT) | Preserves $\nabla \cdot \mathbf{B} = 0$ to order of $\sim ~10^{-11}$ under the most strenuous testing conditions, preventing non-physical magnetic monopoles. |
 | **Time Integration** | ARS(2,2,2) IMEX Runge-Kutta | Decouples non-stiff advective fluxes from stiff diffusion terms to prevent restrictive CFL limits. |
 | **Linear System Solver** | Sparse Matrix Solvers (Eigen Library) | Inverts parabolic operators efficiently during stiff implicit stages. |
 
@@ -49,7 +49,7 @@ Evaluates the solver's ability to model non-linear topological breakdowns in mag
 
 - **Setup & Physics:** Initialised with an axial magnetic field profile $B_y(r)$ and a periodic spatial perturbation along the core. Captures the localised $B_\theta \propto 1/r$ magnetic pinch feedback loop, with clear symmetric non-linear necking visualisation.
 - **Initial Plasma Beta ($\beta$):** Low-beta regime ($p_0 = 0.1, B_0 = 5.0$) to enable strong magnetic confinement over thermal pressure.
-- **Core Compression Ratio:** **3.37×** increase in peak thermal pressure ($p_{\text{neck}}(1.5 $$\mathrm s$$ ) / p_{\text{neck}}(0) = 3.37$) at the narrowest neck constriction.
+- **Core Compression Ratio:** **3.37×** increase in peak thermal pressure ($p_{\text{neck}}(1.5 \mathrm s ) / p_{\text{neck}}(0 \mathrm s) = 3.37$) at the narrowest neck constriction.
 
 #### (ii) Kink Instability ($m=1$)
 
