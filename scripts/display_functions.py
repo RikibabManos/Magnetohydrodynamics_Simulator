@@ -5,7 +5,7 @@ def prepare_snapshot_data(data_file, shape_info):
 
     nxt, nyt, ng = shape_info
     total_node_count = nxt * nyt
-    data_file = data_file[9:] # remove header data
+    data_file = data_file[10:] # remove header data
 
     data_file = data_file.reshape(-1, nyt, nxt)
 

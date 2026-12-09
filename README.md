@@ -75,21 +75,25 @@ $$
 ## Build
 
 ```bash 
-# clone and run C++ engine
-
+# download zip / clone github repo and cd to repo folder
 git clone https://github.com/RikibabManos/Magnetohydrodynamics_Simulator.git
 cd Magnetohydrodynamics_Simulator
+
+# C++ build
 mkdir build && cd build
 cmake .. -DCMAKE_BUILD_TYPE=Release
 cmake --build . --config Release
+
 mkdir -p output
 
+# run C++ simulation
 ./integrator_main              # on Linux / macOS
 # OR
 .\Release\integrator_main.exe  # on Windows (MSVC)
 
 # run Python visualisations
 cd ..
+python scripts/display_functions.py # cache requirements!
 python scripts/plasma_display.py # only running general dashboard display
 python scripts/OrszagTangInversionSymmetryDisplay.py
 python scripts/plasma_display_density_only.py

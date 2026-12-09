@@ -488,9 +488,9 @@ void resistive_B_term(const Grid& grid_state, std::vector<double>& bx_rate, std:
     }
 }
 
-void IMEX(Grid& grid_imex, Grid& grid_intermediary, Grid& grid_whole_step, integrator_reserved_memory& workspace, ReconstructedValues& MUSCL_values, IMEX_Butcher_Tableus& coefficients, Eigen::ConjugateGradient<Eigen::SparseMatrix<double>, Eigen::Lower|Eigen::Upper>& solver, double dt) { // this is the main integrator function, all time stepping will be brought together within this function so once this is run, the next state will be populated
+void IMEX(Grid& grid_imex, Grid& grid_initial, Grid& grid_intermediary, Grid& grid_whole_step, integrator_reserved_memory& workspace, ReconstructedValues& MUSCL_values, IMEX_Butcher_Tableus& coefficients, Eigen::ConjugateGradient<Eigen::SparseMatrix<double>, Eigen::Lower|Eigen::Upper>& solver, double dt) { // this is the main integrator function, all time stepping will be brought together within this function so once this is run, the next state will be populated
 
-    Grid grid_initial = grid_imex;  
+    grid_initial = grid_imex;  
     
     global_state_dot f1_storage(workspace.f1_rho, workspace.f1_m_x, workspace.f1_m_y, workspace.f1_b_x_f, workspace.f1_b_y_f, workspace.f1_E);
     explicit_rhs(grid_imex, f1_storage, MUSCL_values, workspace); 

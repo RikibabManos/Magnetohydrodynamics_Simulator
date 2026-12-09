@@ -180,8 +180,8 @@ main_title = ax_title.text(
     transform = ax_title.transAxes
 )
 
-total_sim_time = len(data_file_list) * int(frame_rate) * time_between_frames
-ax_div_B.set_xlim(0, total_sim_time)
+total_sim_time = np.fromfile(data_file_list[-1], dtype = np.float64)[6]
+ax_div_B.set_xlim(0, max(total_sim_time, 1e-12))
 greatest_div_B = np.fromfile(data_file_list[-1], dtype = np.float64)[8] * 1.2
 ax_div_B.set_ylim(0, max(greatest_div_B, 1e-15))
 
@@ -226,8 +226,7 @@ def update(frame):
         p_max_history.clear()
     
     current_global_state = np.fromfile(data_file_list[frame], dtype = np.float64)
-    current_timestep = current_global_state[6]
-    current_time = frame * int(frame_rate) * current_timestep
+    current_time = current_global_state[6]
     time_history.append(current_time)
     main_title.set_text(f"2D MHD Simulation Dashboard (Time: {current_time:.3f}s)")
 
